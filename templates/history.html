@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Complaint History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <div class="icon">📋</div>
+
+        <h1>Complaint History</h1>
+
+        <p>
+            Search, filter and manage analyzed complaints
+        </p>
+
+    </div>
+
+    <!-- NAVIGATION -->
+
+    <div class="dashboard-navigation">
+
+        <a href="/" class="dashboard-button">
+            🏠 Analyzer
+        </a>
+
+        <a href="/dashboard" class="dashboard-button">
+            📊 Dashboard
+        </a>
+
+    </div>
+
+    <!-- FILTER SECTION -->
+
+    <div class="filter-section">
+
+        <h2>🔎 Search & Filter</h2>
+
+        <form method="GET"
+              action="/history"
+              class="filter-form">
+
+            <input
+                type="text"
+                name="search"
+                value="{{ search }}"
+                placeholder="Search complaints..."
+                class="search-input">
+
+            <select name="category">
+
+                <option value="">
+                    All Categories
+                </option>
+
+                {% for item in categories %}
+
+                <option value="{{ item }}"
+                    {% if selected_category == item %}
+                    selected
+                    {% endif %}>
+
+                    {{ item }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <select name="sentiment">
+
+                <option value="">
+                    All Sentiments
+                </option>
+
+                <option value="Negative"
+                    {% if selected_sentiment == "Negative" %}
+                    selected
+                    {% endif %}>
+                    Negative
+                </option>
+
+                <option value="Positive"
+                    {% if selected_sentiment == "Positive" %}
+                    selected
+                    {% endif %}>
+                    Positive
+                </option>
+
+                <option value="Neutral"
+                    {% if selected_sentiment == "Neutral" %}
+                    selected
+                    {% endif %}>
+                    Neutral
+                </option>
+
+            </select>
+
+            <select name="urgency">
+
+                <option value="">
+                    All Urgency
+                </option>
+
+                <option value="High"
+                    {% if selected_urgency == "High" %}
+                    selected
+                    {% endif %}>
+                    High
+                </option>
+
+                <option value="Medium"
+                    {% if selected_urgency == "Medium" %}
+                    selected
+                    {% endif %}>
+                    Medium
+                </option>
+
+                <option value="Low"
+                    {% if selected_urgency == "Low" %}
+                    selected
+                    {% endif %}>
+                    Low
+                </option>
+
+            </select>
+
+            <button type="submit"
+                    class="filter-button">
+                🔍 Apply Filter
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- ACTION BUTTONS -->
+
+    <div class="history-actions">
+
+        <a href="/download"
+           class="download-button">
+
+            📥 Download CSV
+
+        </a>
+
+        {% if complaints %}
+
+        <form method="POST"
+              action="/clear-history"
+              onsubmit="return confirm(
+              'Are you sure you want to delete ALL complaint history?'
+              );">
+
+            <button type="submit"
+                    class="clear-button">
+
+                🧹 Clear All History
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+    <!-- HISTORY -->
+
+    {% if complaints %}
+
+    <div class="history-container">
+
+        {% for complaint in complaints %}
+
+        <div class="history-card">
+
+            <!-- HEADER -->
+
+            <div class="history-header">
+
+                <span class="ticket-id">
+
+                    🎫 #{{ complaint[0] }}
+
+                </span>
+
+                <span class="date">
+
+                    🕒 {{ complaint[7] }}
+
+                </span>
+
+            </div>
+
+            <!-- COMPLAINT -->
+
+            <div class="history-complaint">
+
+                <h3>📝 Customer Complaint</h3>
+
+                <p>
+                    {{ complaint[1] }}
+                </p>
+
+            </div>
+
+            <!-- DETAILS -->
+
+            <div class="history-details">
+
+                <div>
+
+                    <h4>📂 Category</h4>
+
+                    <span class="badge category-badge">
+                        {{ complaint[2] }}
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <h4>😊 Sentiment</h4>
+
+                    <span class="badge sentiment-badge">
+                        {{ complaint[3] }}
+                    </span>
+
+                </div>
+
+                <div>
+
+                    <h4>⚠️ Urgency</h4>
+
+                    <span class="badge urgency-badge">
+                        {{ complaint[4] }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- SUMMARY -->
+
+            <div class="history-summary">
+
+                <h3>📄 Summary</h3>
+
+                <p>
+                    {{ complaint[5] }}
+                </p>
+
+            </div>
+
+            <!-- RESPONSE -->
+
+            <div class="history-response">
+
+                <h3>💬 Suggested Response</h3>
+
+                <p>
+                    {{ complaint[6] }}
+                </p>
+
+            </div>
+
+            <!-- DELETE -->
+
+            <div class="history-delete">
+
+                <form method="POST"
+                      action="/delete/{{ complaint[0] }}"
+                      onsubmit="return confirm(
+                      'Delete this complaint?'
+                      );">
+
+                    <button type="submit"
+                            class="delete-button">
+
+                        🗑️ Delete Complaint
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- EMPTY -->
+
+    <div class="empty-history">
+
+        <div>📭</div>
+
+        <h2>No Complaints Found</h2>
+
+        <p>
+            Try another search or analyze a new complaint.
+        </p>
+
+        <a href="/"
+           class="dashboard-button">
+
+            ➕ Analyze Complaint
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+    <!-- FOOTER -->
+
+    <div class="footer">
+
+        <p>
+            Powered by Machine Learning & NLP 🤖
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

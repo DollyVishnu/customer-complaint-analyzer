@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Complaint Analyzer</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+
+        <div class="icon">
+            🤖
+        </div>
+
+        <h1>Customer Complaint Analyzer</h1>
+
+        <p>
+            AI-powered customer complaint analysis using Machine Learning
+        </p>
+
+    </div>
+
+
+    <!-- Complaint Input -->
+    <div class="input-section">
+
+        <h2>📝 Enter Customer Complaint</h2>
+
+        <form method="POST">
+
+            <textarea
+                name="complaint"
+                rows="8"
+                placeholder="Enter customer complaint here..."
+                required>{{ complaint }}</textarea>
+
+            <button type="submit">
+                🔍 Analyze Complaint
+            </button>
+
+        </form>
+
+
+        <!-- History Button -->
+        <a href="/history" class="history-button">
+            📋 View Complaint History
+        </a>
+
+    </div>
+
+
+    <!-- Results -->
+    {% if complaint %}
+
+    <div class="result">
+
+        <h2>📊 Complaint Analysis</h2>
+
+
+        <!-- Complaint -->
+        <div class="card complaint-card">
+
+            <h3>📝 Customer Complaint</h3>
+
+            <p>
+                {{ complaint }}
+            </p>
+
+        </div>
+
+
+        <!-- Analysis Grid -->
+        <div class="analysis-grid">
+
+
+            <!-- Category -->
+            <div class="card">
+
+                <h3>📂 Category</h3>
+
+                <span class="badge category-badge">
+                    {{ category }}
+                </span>
+
+            </div>
+
+
+            <!-- Sentiment -->
+            <div class="card">
+
+                <h3>😊 Sentiment</h3>
+
+                <span class="badge sentiment-badge">
+                    {{ sentiment }}
+                </span>
+
+            </div>
+
+
+            <!-- Urgency -->
+            <div class="card">
+
+                <h3>⚠️ Urgency</h3>
+
+                <span class="badge urgency-badge">
+                    {{ urgency }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Summary -->
+        <div class="card">
+
+            <h3>📄 Summary</h3>
+
+            <p>
+                {{ summary }}
+            </p>
+
+        </div>
+
+
+        <!-- Suggested Response -->
+        <div class="card response-card">
+
+            <h3>💬 Suggested Response</h3>
+
+            <p>
+                {{ response }}
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Footer -->
+    <div class="footer">
+
+        <p>
+            Powered by Machine Learning & NLP 🤖
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

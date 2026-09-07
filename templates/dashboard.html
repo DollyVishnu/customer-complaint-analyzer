@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Complaint Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+
+    <div class="header">
+
+        <div class="icon">📊</div>
+
+        <h1>Complaint Dashboard</h1>
+
+        <p>
+            Overview of customer complaints and analysis
+        </p>
+
+    </div>
+
+
+    <!-- ================= TOTAL ================= -->
+
+    <div class="dashboard-card total-card">
+
+        <h2>📋 Total Complaints</h2>
+
+        <div class="number">
+            {{ total }}
+        </div>
+
+    </div>
+
+
+    <!-- ================= SENTIMENT ================= -->
+
+    <h2 class="section-title">
+        😊 Sentiment Analysis
+    </h2>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+            <h3>🔴 Negative</h3>
+            <div class="number">
+                {{ sentiment_counts["Negative"] }}
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>🟢 Positive</h3>
+            <div class="number">
+                {{ sentiment_counts["Positive"] }}
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>⚪ Neutral</h3>
+            <div class="number">
+                {{ sentiment_counts["Neutral"] }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= URGENCY ================= -->
+
+    <h2 class="section-title">
+        ⚠️ Urgency Analysis
+    </h2>
+
+    <div class="dashboard-grid">
+
+        <div class="dashboard-card">
+            <h3>🔴 High</h3>
+            <div class="number">
+                {{ urgency_counts["High"] }}
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>🟡 Medium</h3>
+            <div class="number">
+                {{ urgency_counts["Medium"] }}
+            </div>
+        </div>
+
+        <div class="dashboard-card">
+            <h3>🟢 Low</h3>
+            <div class="number">
+                {{ urgency_counts["Low"] }}
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= CATEGORIES ================= -->
+
+    <h2 class="section-title">
+        📂 Complaint Categories
+    </h2>
+
+    <div class="category-list">
+
+        {% if category_data %}
+
+            {% for category, count in category_data %}
+
+            <div class="category-row">
+
+                <span class="category-name">
+                    📂 {{ category }}
+                </span>
+
+                <span class="category-count">
+                    {{ count }}
+                </span>
+
+            </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="no-data">
+                No complaint data available.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ================= VISUAL ANALYTICS ================= -->
+
+    <h2 class="section-title">
+        📊 Visual Analytics
+    </h2>
+
+
+    <div class="charts-grid">
+
+
+        <!-- CATEGORY CHART -->
+
+        <div class="chart-card">
+
+            <h3>📂 Complaint Categories</h3>
+
+            <div class="chart-container">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- SENTIMENT CHART -->
+
+        <div class="chart-card">
+
+            <h3>😊 Sentiment Distribution</h3>
+
+            <div class="chart-container small-chart">
+                <canvas id="sentimentChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- URGENCY CHART -->
+
+        <div class="chart-card">
+
+            <h3>⚠️ Urgency Distribution</h3>
+
+            <div class="chart-container small-chart">
+                <canvas id="urgencyChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= NAVIGATION ================= -->
+
+    <div class="dashboard-navigation">
+
+        <a href="/" class="dashboard-button">
+            🏠 Analyzer
+        </a>
+
+        <a href="/history" class="dashboard-button">
+            📋 Complaint History
+        </a>
+
+    </div>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <div class="footer">
+
+        <p>
+            Powered by Machine Learning & NLP 🤖
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- ================= CHART DATA ================= -->
+
+<script>
+
+const categoryLabels = {{ category_labels | tojson }};
+const categoryValues = {{ category_values | tojson }};
+
+const sentimentLabels = {{ sentiment_labels | tojson }};
+const sentimentValues = {{ sentiment_values | tojson }};
+
+const urgencyLabels = {{ urgency_labels | tojson }};
+const urgencyValues = {{ urgency_values | tojson }};
+
+
+/* ================= CATEGORY CHART ================= */
+
+new Chart(
+    document.getElementById("categoryChart"),
+    {
+        type: "bar",
+
+        data: {
+            labels: categoryLabels,
+
+            datasets: [{
+                label: "Complaints",
+                data: categoryValues
+            }]
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+
+            scales: {
+
+                y: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+                }
+
+            }
+
+        }
+    }
+);
+
+
+/* ================= SENTIMENT CHART ================= */
+
+new Chart(
+    document.getElementById("sentimentChart"),
+    {
+        type: "doughnut",
+
+        data: {
+
+            labels: sentimentLabels,
+
+            datasets: [{
+                data: sentimentValues
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "60%",
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    }
+);
+
+
+/* ================= URGENCY CHART ================= */
+
+new Chart(
+    document.getElementById("urgencyChart"),
+    {
+        type: "doughnut",
+
+        data: {
+
+            labels: urgencyLabels,
+
+            datasets: [{
+                data: urgencyValues
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+
+            maintainAspectRatio: false,
+
+            cutout: "60%",
+
+            plugins: {
+
+                legend: {
+                    position: "bottom"
+                }
+
+            }
+
+        }
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>
